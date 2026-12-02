@@ -1,6 +1,13 @@
+from pathlib import Path
+import sys
 import plotly.graph_objects as go
 import streamlit as st
-from streamlit_app import load_public_benchmarks, load_synthetic_dual_books
+
+APP_DIR = Path(__file__).resolve().parents[1]
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
+from data_loader import load_public_benchmarks, load_synthetic_dual_books
 
 st.set_page_config(page_title="01 Executive Pricing Gap", page_icon="📉", layout="wide")
 
