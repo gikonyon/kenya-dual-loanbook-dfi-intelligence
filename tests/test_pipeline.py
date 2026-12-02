@@ -1,22 +1,42 @@
+import importlib.util
 from pathlib import Path
 import sys
+import types
 import pandas as pd
-import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT / "scripts"))
-sys.path.insert(0, str(REPO_ROOT / "app" / "pages"))
+APP_DIR = REPO_ROOT / "app"
+SCRIPTS_DIR = REPO_ROOT / "scripts"
+SIM_PAGE_PATH = APP_DIR / "pages" / "04_DFI_Risk_Sharing_Simulator.py"
 
+for path in (str(APP_DIR), str(SCRIPTS_DIR)):
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
+# Provide a no-op cache_data decorator when running pytest outside a Streamlit runtime
+if "streamlit" not in sys.modules:
+    st_stub = types.ModuleType("streamlit")
+    st_stub.cache_data = lambda func=None, **kwargs: (func if func is not None else (lambda f: f))
+    st_stub.set_page_config = lambda **kwargs: None
+    sys.modules["streamlit"] = st_stub
+
+from data_loader import load_synthetic_dual_books
 from generate_synthetic_books import generate_datasets
 from run_reconciliation import run_reconciliation
-import importlib.util
 
-# Dynamically import simulator page module (starts with digits)
-spec = importlib.util.spec_from_file_location(
-    "sim_page", REPO_ROOT / "app" / "pages" / "04_DFI_Risk_Sharing_Simulator.py"
-)
+spec = importlib.util.spec_from_file_location("sim_page", SIM_PAGE_PATH)
 sim_page = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
 spec.loader.exec_module(sim_page)
+
+
+def test_load_synthetic_dual_books():
+    all_loans, pending_loans = load_synthetic_dual_books(seed=42)
+    assert len(all_loans) == 80
+    assert set(all_loans["source_book"]) == {"BOOK_A", "BOOK_B"}
+    assert (all_loans["data_origin"] == "SYNTHETIC_DEMO").all()
+    assert len(pending_loans) == 28
+    assert (pending_loans["data_origin"] == "SYNTHETIC_DEMO").all()
 
 
 def test_synthetic_data_generation():
@@ -42,11 +62,10 @@ def test_reconciliation_outputs():
 
 
 def test_dfi_simulation_math():
-    book_a, book_b, _ = generate_datasets(seed=42)
-    loans = pd.concat([book_a, book_b], ignore_index=True)
+    all_loans, _ = load_synthetic_dual_books(seed=42)
 
     sim_df = sim_page.simulate_dfi_impact(
-        loans,
+        all_loans,
         guarantee_coverage_pct=50.0,
         loss_given_default_pct=45.0,
         rate_relief_pass_through_pct=60.0,
