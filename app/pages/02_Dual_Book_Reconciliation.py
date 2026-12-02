@@ -1,7 +1,14 @@
+from pathlib import Path
+import sys
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from streamlit_app import load_synthetic_dual_books
+
+APP_DIR = Path(__file__).resolve().parents[1]
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
+from data_loader import load_synthetic_dual_books
 
 st.set_page_config(page_title="02 Dual Book Reconciliation", page_icon="⚖️", layout="wide")
 
@@ -51,6 +58,13 @@ def main() -> None:
     st.subheader("Reconciliation Exceptions in Pending Queue (Synthetic)")
     exceptions = pending_loans[pending_loans["reconciliation_status"] != "MATCHED"]
     st.dataframe(exceptions, use_container_width=True)
+
+    st.download_button(
+        label="Download Reconciliation Exceptions (CSV)",
+        data=exceptions.to_csv(index=False).encode("utf-8"),
+        file_name="kenya_dual_book_reconciliation_exceptions.csv",
+        mime="text/csv",
+    )
 
 
 if __name__ == "__main__":
