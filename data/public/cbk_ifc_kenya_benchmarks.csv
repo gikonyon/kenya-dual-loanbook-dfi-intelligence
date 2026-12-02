@@ -1,0 +1,8 @@
+metric,value,unit,period_or_date,source
+Central Bank Rate (CBR),8.75,%,Oct 2026 MPC,Central Bank of Kenya (CBK)
+Average Commercial Lending Rate,14.40,%,Sep 2026,Central Bank of Kenya (CBK)
+MSME Financing Gap (% GDP),21.00,% GDP,2026 Disclosure,IFC / Public Estimates
+IFC CFLG Commitment (Kenya),24.20,USD Millions,Aug 2026,IFC / World Bank Group
+IDA PSW Support (Kenya CFLG),11.00,USD Millions,Aug 2026,IFC / IDA PSW
+CFLG Target Leverage Ratio,11.00,x (multiple),Aug 2026,IFC CFLG Kenya (~11:1)
+CFLG Mobilized Additional Lending,120.20,USD Millions,Aug 2026,IFC CFLG Kenya
