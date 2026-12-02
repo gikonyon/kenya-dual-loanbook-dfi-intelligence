@@ -1,7 +1,14 @@
+from pathlib import Path
+import sys
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from streamlit_app import load_synthetic_dual_books
+
+APP_DIR = Path(__file__).resolve().parents[1]
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
+from data_loader import load_synthetic_dual_books
 
 st.set_page_config(page_title="04 DFI Risk Sharing Simulator", page_icon="🛡️", layout="wide")
 
@@ -50,7 +57,11 @@ def main() -> None:
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Baseline Expected Loss", f"KES {base_el / 1e6:,.2f}M")
     m2.metric("Post-DFI Residual Loss", f"KES {res_el / 1e6:,.2f}M")
-    m3.metric("Eligible Avg Rate", f"{eligible['simulated_rate_pct'].mean():.2f}%", f"from {eligible['interest_rate_pct'].mean():.2f}%")
+    m3.metric(
+        "Eligible Avg Rate",
+        f"{eligible['simulated_rate_pct'].mean():.2f}%",
+        f"from {eligible['interest_rate_pct'].mean():.2f}%",
+    )
     m4.metric("Mobilized Lending", f"${pool_usd_m * leverage_x:,.1f}M", f"at {leverage_x:.1f}x")
 
     by_book = sim.groupby("source_book", as_index=False)[["baseline_el_kes", "residual_el_kes"]].sum()
@@ -60,9 +71,24 @@ def main() -> None:
     fig.update_layout(barmode="group", title="Expected Loss Before vs. After DFI Guarantee (KES)", yaxis_title="KES")
     st.plotly_chart(fig, use_container_width=True)
 
-    st.dataframe(
-        eligible[["loan_id", "source_book", "sector", "principal_kes", "interest_rate_pct", "simulated_rate_pct", "rate_reduction_pp"]].round(2),
-        use_container_width=True,
+    export_cols = [
+        "loan_id",
+        "source_book",
+        "sector",
+        "principal_kes",
+        "interest_rate_pct",
+        "simulated_rate_pct",
+        "rate_reduction_pp",
+        "baseline_el_kes",
+        "residual_el_kes",
+    ]
+    st.dataframe(eligible[export_cols].round(2), use_container_width=True)
+
+    st.download_button(
+        label="Download DFI Simulation Scenario (CSV)",
+        data=eligible[export_cols].round(2).to_csv(index=False).encode("utf-8"),
+        file_name="kenya_dfi_risk_sharing_simulation.csv",
+        mime="text/csv",
     )
 
 
