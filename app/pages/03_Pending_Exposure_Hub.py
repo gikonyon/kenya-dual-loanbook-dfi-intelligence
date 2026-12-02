@@ -1,7 +1,14 @@
+from pathlib import Path
+import sys
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from streamlit_app import load_synthetic_dual_books
+
+APP_DIR = Path(__file__).resolve().parents[1]
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
+from data_loader import load_synthetic_dual_books
 
 st.set_page_config(page_title="03 Pending Exposure Hub", page_icon="⏳", layout="wide")
 
