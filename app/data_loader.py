@@ -13,11 +13,41 @@ def load_public_benchmarks() -> pd.DataFrame:
         return pd.read_csv(PUBLIC_BENCHMARK_CSV)
     return pd.DataFrame(
         [
-            {"metric": "Central Bank Rate (CBR)", "value": 8.75, "unit": "%", "period_or_date": "Oct 2026 MPC", "source": "CBK"},
-            {"metric": "Average Commercial Lending Rate", "value": 14.40, "unit": "%", "period_or_date": "Sep 2026", "source": "CBK"},
-            {"metric": "MSME Financing Gap (% GDP)", "value": 21.00, "unit": "% GDP", "period_or_date": "2026 Disclosure", "source": "IFC"},
-            {"metric": "IFC CFLG Commitment (Kenya)", "value": 24.20, "unit": "USD Millions", "period_or_date": "Aug 2026", "source": "IFC"},
-            {"metric": "CFLG Target Leverage Ratio", "value": 11.00, "unit": "x (multiple)", "period_or_date": "Aug 2026", "source": "IFC (~11:1)"},
+            {
+                "metric": "Central Bank Rate (CBR)",
+                "value": 8.75,
+                "unit": "%",
+                "period_or_date": "Oct 2026 MPC",
+                "source": "CBK",
+            },
+            {
+                "metric": "Average Commercial Lending Rate",
+                "value": 14.40,
+                "unit": "%",
+                "period_or_date": "Sep 2026",
+                "source": "CBK",
+            },
+            {
+                "metric": "MSME Financing Gap (% GDP)",
+                "value": 21.00,
+                "unit": "% GDP",
+                "period_or_date": "2026 Disclosure",
+                "source": "IFC",
+            },
+            {
+                "metric": "IFC CFLG Commitment (Kenya)",
+                "value": 24.20,
+                "unit": "USD Millions",
+                "period_or_date": "Aug 2026",
+                "source": "IFC",
+            },
+            {
+                "metric": "CFLG Target Leverage Ratio",
+                "value": 11.00,
+                "unit": "x (multiple)",
+                "period_or_date": "Aug 2026",
+                "source": "IFC (~11:1)",
+            },
         ]
     )
 
@@ -39,7 +69,11 @@ def load_synthetic_dual_books(seed: int = 42) -> tuple[pd.DataFrame, pd.DataFram
             "sector": rng.choice(sectors, size=35),
             "principal_kes": rng.integers(1_500_000, 12_000_000, size=35).astype(float),
             "interest_rate_pct": np.round(rng.uniform(12.2, 15.2, size=35), 2),
-            "days_past_due": rng.choice([0, 0, 0, 15, 45, 95], size=35, p=[0.72, 0.10, 0.08, 0.04, 0.03, 0.03]),
+            "days_past_due": rng.choice(
+                [0, 0, 0, 15, 45, 95],
+                size=35,
+                p=[0.72, 0.10, 0.08, 0.04, 0.03, 0.03],
+            ),
             "dfi_eligible": rng.choice([0, 1], size=35, p=[0.75, 0.25]),
             "data_origin": "SYNTHETIC_DEMO",
         }
@@ -54,7 +88,11 @@ def load_synthetic_dual_books(seed: int = 42) -> tuple[pd.DataFrame, pd.DataFram
             "sector": rng.choice(sectors, size=45),
             "principal_kes": rng.integers(250_000, 4_500_000, size=45).astype(float),
             "interest_rate_pct": np.round(rng.uniform(15.5, 22.0, size=45), 2),
-            "days_past_due": rng.choice([0, 15, 30, 60, 90, 120], size=45, p=[0.48, 0.12, 0.10, 0.08, 0.12, 0.10]),
+            "days_past_due": rng.choice(
+                [0, 15, 30, 60, 90, 120],
+                size=45,
+                p=[0.48, 0.12, 0.10, 0.08, 0.12, 0.10],
+            ),
             "dfi_eligible": rng.choice([0, 1], size=45, p=[0.25, 0.75]),
             "data_origin": "SYNTHETIC_DEMO",
         }
